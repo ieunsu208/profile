@@ -85,6 +85,20 @@ body { width: 1920px; height: 100svh; min-height: 100svh; overflow: visible; }
 .profile__contact dt, .profile__contact dd { margin: 0; font-size: 24px; line-height: 1.5; font-weight: 500; }
 .profile__contact dt { color: #7383a0; }
 
+/* Right-side texts fade up one after another once the about me page is in view. */
+/* Going back to the thumbnail, they all fade out together quickly so they can play again. */
+.profile__seq {
+  opacity: 0;
+  transform: translateY(48px);
+  transition: opacity 300ms ease, transform 300ms ease;
+}
+.profile__details.is-revealed .profile__seq {
+  opacity: 1;
+  transform: none;
+  transition: opacity 700ms ease, transform 900ms cubic-bezier(.2, .7, .2, 1);
+  transition-delay: calc(var(--seq, 0) * 90ms + 100ms);
+}
+
 .profile__details { position: absolute; left: 797px; top: 212px; width: 1072px; }
 .profile__detail { position: absolute; left: 0; width: 100%; display: grid; grid-template-columns: 258px 1fr; }
 .profile__detail--education { top: 0; }
@@ -138,4 +152,5 @@ body { width: 1920px; height: 100svh; min-height: 100svh; overflow: visible; }
 
 @media (prefers-reduced-motion: reduce) {
   .profile__nav { transition-duration: 0ms; }
+  .profile__seq { opacity: 1; transform: none; transition: none; }
 }

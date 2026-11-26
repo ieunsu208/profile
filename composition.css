@@ -59,7 +59,7 @@
   .composition__cards.is-scroll-reveal > .composition__card.is-revealed {
     opacity: 1;
     translate: 0 0;
-    transition: opacity 700ms ease-out, translate 900ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition: opacity 1100ms ease-out, translate 1400ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .composition__footer.is-pending .composition__decor > * {
@@ -68,7 +68,7 @@
   }
 
   .composition__footer.is-revealed .composition__decor > * {
-    animation: decor-fall 1100ms both;
+    animation: decor-fall 1600ms both;
     animation-delay: var(--fall-delay, 0ms);
   }
 

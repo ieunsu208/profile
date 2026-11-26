@@ -7,6 +7,15 @@ const compositionFooter = document.querySelector(".composition__footer");
 const compositionFooterTitle = compositionFooter.querySelector("p");
 const compositionCards = document.querySelector(".composition__cards");
 const compositionInner = compositionSlide.querySelector(".composition");
+const aboutInner = aboutSlide.querySelector(".profile");
+// On the right, Education, Certification and Skill come in as one sequence: each title and
+// then its rows, one after another, top to bottom.
+const aboutDetails = aboutSlide.querySelector(".profile__details");
+const aboutDetailItems = [...aboutDetails.querySelectorAll(".profile__detail h3, .profile__entries > div, .profile__skill")];
+aboutDetailItems.forEach((item, index) => {
+  item.classList.add("profile__seq");
+  item.style.setProperty("--seq", index);
+});
 const topbar = document.querySelector(".profile__topbar");
 const portfolioMenu = document.querySelector("#portfolio-menu");
 const topbarToggle = document.querySelector(".profile__topbar-toggle");
@@ -25,7 +34,7 @@ const PROFILE_START = THUMBNAIL_START + THUMBNAIL_HEIGHT;
 const COMPOSITION_START = PROFILE_START + PROFILE_HEIGHT;
 // Once the middle of the contents cards lines up with the middle of the screen, the page
 // stays pinned while the visitor scrolls through one step per card, plus a short hold.
-const CARD_SCROLL_STEP = 260;
+const CARD_SCROLL_STEP = 560;
 const CARD_PIN_HOLD = 160;
 const TOPBAR_TOP = 40;
 
@@ -66,7 +75,8 @@ for (const card of compositionCardItems) card.style.transition = "";
 let cardsTarget = 0;
 let cardsShown = 0;
 let cardsTimer = null;
-const CARD_STEP_MS = 480;
+// Cards play their own entrance; a fast scroll still brings them in one at a time, this far apart.
+const CARD_STEP_MS = 650;
 
 function stepCards() {
   cardsTimer = null;
@@ -142,7 +152,11 @@ function renderPosition(value) {
 
   introSlide.style.transform = `translate3d(0, ${introTop}px, 0)`;
   placeMaskedSlide(thumbnailSlide, thumbnailTop);
-  placeMaskedSlide(aboutSlide, profileTop);
+  // The about me page slides up from below the thumbnail and fades up as it comes in.
+  aboutSlide.style.transform = `translate3d(0, ${profileTop}px, 0)`;
+  const aboutEntered = Math.min(Math.max((window.innerHeight - profileTop) / (window.innerHeight * 0.7), 0), 1);
+  aboutSlide.style.opacity = aboutEntered;
+  aboutInner.style.transform = `translate3d(0, ${(1 - aboutEntered) * 120}px, 0)`;
   // Pages fully covered by the next one are hidden, so nothing shows through
   // while the contents page fades in.
   introSlide.style.visibility = thumbnailTop <= 0 ? "hidden" : "";
@@ -152,20 +166,14 @@ function renderPosition(value) {
   const compositionEntered = Math.min(Math.max((window.innerHeight - compositionTop) / (window.innerHeight * 0.7), 0), 1);
   compositionSlide.style.opacity = compositionEntered;
   compositionInner.style.transform = `translate3d(0, ${(1 - compositionEntered) * 120}px, 0)`;
-  // The top bar stays put and is uncovered by the same left-to-right mask as the about me page.
+  // The top bar stays put and fades up together with the about me page.
   topbar.style.top = `${TOPBAR_TOP}px`;
-  if (profileTop > 0) {
-    const maskEdge = window.innerWidth * (1 - maskHidden(profileTop));
-    const topbarBounds = topbar.getBoundingClientRect();
-    const hiddenWidth = Math.min(Math.max(topbarBounds.right - maskEdge, 0), topbarBounds.width);
-    topbar.style.clipPath = `inset(0 ${hiddenWidth}px 0 0)`;
-  } else {
-    topbar.style.clipPath = "none";
-  }
+  topbar.style.opacity = aboutEntered;
+  topbar.style.transform = `translate3d(0, ${(1 - aboutEntered) * 120}px, 0)`;
+  topbar.style.visibility = aboutEntered > 0 ? "" : "hidden";
 
-  // While the contents page is pinned, each step of scroll brings in the next card from the
-  // left; cards always come in one at a time, left to right, even on a fast scroll.
-  // Scrolling back hides them in reverse.
+  // While the contents page is pinned, each step of scroll sets off the next card from the left,
+  // which then plays its own entrance. Scrolling back hides them in reverse.
   setCardsTarget(position <= pinStart ? 0 : Math.min(compositionCardItems.length, Math.ceil(pinOffset / CARD_SCROLL_STEP)));
 
   const footerTitleBounds = compositionFooterTitle.getBoundingClientRect();
@@ -196,13 +204,18 @@ function renderPosition(value) {
       : thumbnailTop < window.innerHeight / 2
         ? "#thumbnail"
         : "#intro";
-  // The thumbnail's pieces walk in each time it becomes the current page,
-  // and go back off-stage once the thumbnail is out of sight.
+  // The thumbnail's pieces walk in only the first time it becomes the current page.
   if (current !== currentSlide) {
     if (current === "#thumbnail" && !thumbnailEntered) playThumbnailEntrance();
     currentSlide = current;
   }
-  if (thumbnailEntered && (thumbnailTop >= window.innerHeight || profileTop <= 0)) resetThumbnailEntrance();
+  // The right-side texts play every time the page goes from the thumbnail to about me: they come
+  // in when the about me page has almost reached the top and then stay put while scrolling on
+  // down. Scrolling back up until the thumbnail is the current page again fades them out, so
+  // they play again the next time about me comes up.
+  const detailsRevealed = aboutDetails.classList.contains("is-revealed");
+  if (!detailsRevealed && profileTop <= window.innerHeight * 0.08) aboutDetails.classList.add("is-revealed");
+  else if (detailsRevealed && profileTop >= window.innerHeight / 2) aboutDetails.classList.remove("is-revealed");
 
   for (const link of navLinks) {
     if (link.getAttribute("href") === current) link.setAttribute("aria-current", "page");
@@ -352,16 +365,6 @@ function playThumbnailEntrance() {
       gatherTitle();
     })
     .catch(() => {});
-}
-
-function resetThumbnailEntrance() {
-  thumbnailEntered = false;
-  entranceRun++;
-  for (const animation of entranceAnimations) animation.cancel();
-  entranceAnimations = [];
-  arrowGroup.classList.remove("is-bobbing");
-  thumbnailCanvas.classList.remove("is-walking");
-  thumbnailCanvas.classList.add("is-waiting");
 }
 
 renderPosition(position);
