@@ -70,24 +70,59 @@ for (const card of compositionCardItems) card.style.transition = "none";
 compositionCards.classList.add("is-scroll-reveal");
 compositionCards.offsetHeight;
 for (const card of compositionCardItems) card.style.transition = "";
+// Scrolling only sets cards off; each one then plays its own fade-up at its own pace.
 // How many cards (counted from the left) should be showing, and how many are.
 let cardsTarget = 0;
 let cardsShown = 0;
 let cardsTimer = null;
-// Cards play their own entrance; a fast scroll still brings them in one at a time, this far apart.
-const CARD_STEP_MS = 650;
+// A fast scroll still brings the cards in one at a time, this far apart;
+// scrolling back sends them off a little quicker, from right to left.
+const CARD_STEP_MS = 380;
+const CARD_LEAVE_STEP_MS = 180;
+
+// A card that has faded out goes back below its spot, unseen, ready to fade up again.
+for (const card of compositionCardItems) {
+  card.addEventListener("transitionend", event => {
+    if (event.propertyName !== "opacity" || !card.classList.contains("is-leaving")) return;
+    card.style.transition = "none";
+    card.style.translate = "";
+    card.classList.remove("is-leaving");
+    card.offsetHeight;
+    card.style.transition = "";
+  });
+}
 
 function stepCards() {
   cardsTimer = null;
-  if (cardsShown === cardsTarget) return;
-  if (cardsShown < cardsTarget) {
-    compositionCardItems[cardsShown].classList.add("is-revealed");
+  const forward = cardsShown < cardsTarget;
+  if (forward) {
+    const card = compositionCardItems[cardsShown];
+    card.style.translate = "";
+    card.classList.remove("is-leaving", "is-peeking");
+    card.classList.add("is-revealed");
     cardsShown++;
-  } else {
+    // The card after the last one shown peeks in (about 2/10) after a short pause and waits
+    // there until the next scroll step brings it the rest of the way.
+    for (const [index, other] of compositionCardItems.entries()) {
+      other.classList.toggle("is-peeking", index === cardsShown);
+    }
+  } else if (cardsShown > cardsTarget) {
+    // Going back, the rightmost card (and the one peeking beside it) fades out where it stands.
+    for (const [index, other] of compositionCardItems.entries()) {
+      if (index >= cardsShown && other.classList.contains("is-peeking")) {
+        // Keep it at the height it had peeked up to, so it only fades.
+        other.style.translate = getComputedStyle(other).translate;
+        other.classList.remove("is-peeking");
+        other.classList.add("is-leaving");
+      }
+    }
     cardsShown--;
-    compositionCardItems[cardsShown].classList.remove("is-revealed");
+    const card = compositionCardItems[cardsShown];
+    card.style.translate = getComputedStyle(card).translate;
+    card.classList.remove("is-revealed");
+    card.classList.add("is-leaving");
   }
-  if (cardsShown !== cardsTarget) cardsTimer = setTimeout(stepCards, CARD_STEP_MS);
+  if (cardsShown !== cardsTarget) cardsTimer = setTimeout(stepCards, forward ? CARD_STEP_MS : CARD_LEAVE_STEP_MS);
 }
 
 function setCardsTarget(count) {
@@ -343,7 +378,7 @@ function gatherTitle() {
         filter: "blur(6px)",
       },
       { translate: "0px 0px", rotate: "0deg", scale: "1", opacity: 1, filter: "blur(0px)" },
-    ], { duration: random(950, 1300), delay: random(0, 380), easing: "cubic-bezier(0.16, 1, 0.3, 1)", fill: "backwards" }));
+    ], { duration: random(1200, 1600), delay: random(0, 460), easing: "cubic-bezier(0.16, 1, 0.3, 1)", fill: "backwards" }));
   }
 }
 

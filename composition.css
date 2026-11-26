@@ -56,10 +56,24 @@
     transition: opacity 500ms ease-in, translate 600ms ease-in;
   }
 
+  /* The next card waits a moment after the one before it, then comes about 2/10 of the way in. */
+  .composition__cards.is-scroll-reveal > .composition__card.is-peeking {
+    opacity: 0.2;
+    translate: 0 64px;
+    transition: opacity 500ms ease-out 350ms, translate 650ms cubic-bezier(0.22, 1, 0.36, 1) 350ms;
+  }
+
   .composition__cards.is-scroll-reveal > .composition__card.is-revealed {
     opacity: 1;
     translate: 0 0;
-    transition: opacity 1100ms ease-out, translate 1400ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition: opacity 550ms ease-out, translate 700ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* Scrolling back, cards fade out right where they are (the rightmost one first). */
+  .composition__cards.is-scroll-reveal > .composition__card.is-leaving {
+    opacity: 0;
+    translate: none;
+    transition: opacity 450ms ease-out;
   }
 
   .composition__footer.is-pending .composition__decor > * {
