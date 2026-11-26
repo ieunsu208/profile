@@ -4,7 +4,6 @@ const thumbnailSlide = document.querySelector("#thumbnail");
 const aboutSlide = document.querySelector("#about-me");
 const compositionSlide = document.querySelector("#composition");
 const compositionFooter = document.querySelector(".composition__footer");
-const compositionFooterTitle = compositionFooter.querySelector("p");
 const compositionCards = document.querySelector(".composition__cards");
 const compositionInner = compositionSlide.querySelector(".composition");
 const aboutInner = aboutSlide.querySelector(".profile");
@@ -176,10 +175,17 @@ function renderPosition(value) {
   // which then plays its own entrance. Scrolling back hides them in reverse.
   setCardsTarget(position <= pinStart ? 0 : Math.min(compositionCardItems.length, Math.ceil(pinOffset / CARD_SCROLL_STEP)));
 
-  const footerTitleBounds = compositionFooterTitle.getBoundingClientRect();
-  if (footerTitleBounds.top <= window.innerHeight - footerTitleBounds.height / 2 && footerTitleBounds.bottom > 0 && compositionFooter.classList.contains("is-pending")) {
+  // The footer pieces drop in only once the footer section itself is on screen
+  // (a good part of it showing, and the contents page no longer fading in).
+  const footerBounds = compositionFooter.getBoundingClientRect();
+  const footerOnScreen = compositionEntered >= 0.95
+    && footerBounds.top <= window.innerHeight - footerBounds.height * 0.4
+    && footerBounds.bottom > 0;
+  if (footerOnScreen && compositionFooter.classList.contains("is-pending")) {
     const decorItems = [...compositionFooter.querySelectorAll(".composition__decor > *")];
-    const delays = decorItems.map((_, index) => index * 12);
+    // Each piece gets its own slot (shuffled below) plus a little random jitter,
+    // so they tumble down one after another in no fixed order instead of all at once.
+    const delays = decorItems.map((_, index) => Math.round(index * 70 + random(0, 60)));
     for (let index = delays.length - 1; index > 0; index--) {
       const randomIndex = Math.floor(Math.random() * (index + 1));
       [delays[index], delays[randomIndex]] = [delays[randomIndex], delays[index]];
@@ -193,7 +199,7 @@ function renderPosition(value) {
       item.style.setProperty("--fall-delay", `${delays[index]}ms`);
     }
     compositionFooter.classList.replace("is-pending", "is-revealed");
-  } else if (footerTitleBounds.top >= window.innerHeight + 40) {
+  } else if (footerBounds.top >= window.innerHeight + 40) {
     compositionFooter.classList.replace("is-revealed", "is-pending");
   }
 
@@ -378,13 +384,18 @@ function setIntroProgress(value) {
 if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
   setIntroProgress(100);
 } else {
-  const countDuration = 2800;
+  const countDuration = 3200;
+  // easeOutCubic: fast at first, then slows down for the last numbers
+  // (gentler than easeOutExpo, so 99 doesn't linger too long before 100).
+  const easeOut = t => 1 - Math.pow(1 - t, 3);
   let countStart;
   function countUp(timestamp) {
     countStart ??= timestamp;
     const elapsed = Math.min(timestamp - countStart, countDuration);
-    setIntroProgress(Math.floor(elapsed / countDuration * 100));
+    setIntroProgress(Math.floor(easeOut(elapsed / countDuration) * 100));
     if (elapsed < countDuration) requestAnimationFrame(countUp);
+    // Once 100 is reached, move straight on to the thumbnail banner (as if SKIP were pressed).
+    else setTimeout(leaveIntro, 300);
   }
   setTimeout(() => requestAnimationFrame(countUp), 500);
 }
@@ -436,9 +447,12 @@ for (const link of navLinks) {
   });
 }
 
-introSkip.addEventListener("click", () => {
+introSkip.addEventListener("click", leaveIntro);
+
+function leaveIntro() {
   // The thumbnail grows from a small card over the intro until it fills the screen;
   // from there the visitor scrolls on to the next pages.
+  if (introLeft) return;
   introUnlocked = true;
   if (!reduceMotion.matches) {
     thumbnailSlide.classList.remove("is-expanding");
@@ -446,7 +460,7 @@ introSkip.addEventListener("click", () => {
     thumbnailSlide.classList.add("is-expanding");
   }
   renderPosition(THUMBNAIL_START);
-});
+}
 
 thumbnailSlide.addEventListener("animationend", event => {
   if (event.animationName === "thumbnail-expand") thumbnailSlide.classList.remove("is-expanding");
