@@ -429,8 +429,8 @@ if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
     const elapsed = Math.min(timestamp - countStart, countDuration);
     setIntroProgress(Math.floor(easeOut(elapsed / countDuration) * 100));
     if (elapsed < countDuration) requestAnimationFrame(countUp);
-    // Once 100 is reached, move straight on to the thumbnail banner (as if SKIP were pressed).
-    else setTimeout(leaveIntro, 300);
+    // Once 100 is reached, hold it briefly, then move on to the thumbnail banner (as if SKIP were pressed).
+    else setTimeout(leaveIntro, 600);
   }
   setTimeout(() => requestAnimationFrame(countUp), 500);
 }
@@ -502,6 +502,8 @@ thumbnailSlide.addEventListener("animationend", event => {
 });
 
 topbarToggle.addEventListener("click", () => {
+  // The wiggle hint has done its job once the button has been clicked; stop it for good.
+  topbarToggle.classList.remove("is-hinting");
   topbarFlower.getAnimations().forEach(animation => animation.cancel());
   if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
     topbarFlower.animate(

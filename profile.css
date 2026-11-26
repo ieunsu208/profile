@@ -74,6 +74,16 @@ body { width: 1920px; height: 100svh; min-height: 100svh; overflow: visible; }
 .profile__star { left: 435px; top: 639px; width: 162px; height: 143px; }
 .profile__topbar { position: absolute; z-index: 10; right: 111px; top: 1940px; width: 645px; height: 85px; }
 .profile__topbar-toggle { position: absolute; left: 551px; top: 0; width: 94px; height: 85px; padding: 0; border: 0; background: transparent; cursor: pointer; }
+/* Until the button is clicked once, it shakes briefly every few seconds to invite a click. */
+.profile__topbar-toggle.is-hinting { animation: topbar-toggle-wiggle 4s ease-in-out 1s infinite; }
+@keyframes topbar-toggle-wiggle {
+  0%, 25%, 100% { transform: rotate(0deg); }
+  5% { transform: rotate(-14deg); }
+  10% { transform: rotate(12deg); }
+  15% { transform: rotate(-8deg); }
+  20% { transform: rotate(4deg); }
+}
+@media (prefers-reduced-motion: reduce) { .profile__topbar-toggle.is-hinting { animation: none; } }
 .profile__topbar-toggle:focus-visible { outline: 3px solid #ee5144; outline-offset: 3px; border-radius: 22px; }
 .profile__flower-blue { position: absolute; display: block; left: 0; top: 0; width: 94px; height: 85px; pointer-events: none; user-select: none; }
 .profile__identity { position: absolute; left: 97px; top: 730px; }
