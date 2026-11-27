@@ -27,7 +27,7 @@ const navLinks = [...document.querySelectorAll(".profile__nav a")];
 const INTRO_HEIGHT = 950;
 const THUMBNAIL_HEIGHT = 950;
 const PROFILE_HEIGHT = 1050;
-const COMPOSITION_HEIGHT = 1757;
+const COMPOSITION_HEIGHT = 2041;
 const THUMBNAIL_START = INTRO_HEIGHT;
 const PROFILE_START = THUMBNAIL_START + THUMBNAIL_HEIGHT;
 const COMPOSITION_START = PROFILE_START + PROFILE_HEIGHT;
@@ -36,6 +36,29 @@ const COMPOSITION_START = PROFILE_START + PROFILE_HEIGHT;
 const CARD_SCROLL_STEP = 560;
 const CARD_PIN_HOLD = 160;
 const TOPBAR_TOP = 40;
+let topbarIntroPlayed = false;
+let topbarIntroTimers = [];
+// The footer pieces fade in over 900ms ease-in-out (composition.css), which reaches 30% opacity
+// at about 340ms; the sway starts then. Update both together.
+const FOOTER_SWAY_START = 340;
+let footerSwayTimer;
+
+function startFooterSway() {
+  for (const item of compositionFooter.querySelectorAll(".composition__decor > *")) {
+    // Big pieces sway less so they don't swing too far at their edges.
+    const sizeFactor = Math.min(1, 260 / Math.max(item.offsetWidth, item.offsetHeight, 1));
+    const direction = Math.random() < 0.5 ? -1 : 1;
+    item.style.setProperty("--wiggle-rot", `${(direction * random(6, 11) * Math.max(sizeFactor, 0.35)).toFixed(2)}deg`);
+    // Each piece also drifts its own way: left or right and up or down, not just a turn in place.
+    const sideways = Math.random() < 0.5 ? -1 : 1;
+    const upward = Math.random() < 0.5 ? -1 : 1;
+    item.style.setProperty("--wiggle-x", `${(sideways * random(8, 16)).toFixed(1)}px`);
+    item.style.setProperty("--wiggle-y", `${(upward * random(8, 16)).toFixed(1)}px`);
+    item.style.setProperty("--wiggle-duration", `${Math.round(random(2700, 3300))}ms`);
+    item.style.setProperty("--wiggle-delay", `${Math.round(random(0, 450))}ms`);
+  }
+  compositionFooter.classList.replace("is-pending", "is-revealed");
+}
 
 for (const skill of document.querySelectorAll(".profile__skill")) {
   const score = Number(skill.dataset.score);
@@ -70,57 +93,34 @@ for (const card of compositionCardItems) card.style.transition = "none";
 compositionCards.classList.add("is-scroll-reveal");
 compositionCards.offsetHeight;
 for (const card of compositionCardItems) card.style.transition = "";
-// Scrolling only sets cards off; each one then plays its own fade-up at its own pace.
+// Scrolling only sets cards off; each one then rises at its own pace.
 // How many cards (counted from the left) should be showing, and how many are.
 let cardsTarget = 0;
 let cardsShown = 0;
 let cardsTimer = null;
-// A fast scroll still brings the cards in one at a time, this far apart;
+// While a card is still rising, scrolling can't call up the next one yet.
+let cardsLockedUntil = 0;
+// A fast scroll still brings the cards in one at a time, each only once the one before is fully up;
 // scrolling back sends them off a little quicker, from right to left.
-const CARD_STEP_MS = 380;
-const CARD_LEAVE_STEP_MS = 180;
+const CARD_STEP_MS = 1000;
+const CARD_LEAVE_STEP_MS = 300;
 
-// A card that has faded out goes back below its spot, unseen, ready to fade up again.
-for (const card of compositionCardItems) {
-  card.addEventListener("transitionend", event => {
-    if (event.propertyName !== "opacity" || !card.classList.contains("is-leaving")) return;
-    card.style.transition = "none";
-    card.style.translate = "";
-    card.classList.remove("is-leaving");
-    card.offsetHeight;
-    card.style.transition = "";
-  });
-}
-
+// Each card rises up from the bottom of its own spot (the part below the spot stays hidden).
+// Once a card is fully up, the next one rises just far enough to show its top tenth, and waits
+// there for the next scroll step. Scrolling back, the cards disappear one at a time.
 function stepCards() {
   cardsTimer = null;
   const forward = cardsShown < cardsTarget;
   if (forward) {
-    const card = compositionCardItems[cardsShown];
-    card.style.translate = "";
-    card.classList.remove("is-leaving", "is-peeking");
-    card.classList.add("is-revealed");
     cardsShown++;
-    // The card after the last one shown peeks in (about 2/10) after a short pause and waits
-    // there until the next scroll step brings it the rest of the way.
-    for (const [index, other] of compositionCardItems.entries()) {
-      other.classList.toggle("is-peeking", index === cardsShown);
-    }
-  } else if (cardsShown > cardsTarget) {
-    // Going back, the rightmost card (and the one peeking beside it) fades out where it stands.
-    for (const [index, other] of compositionCardItems.entries()) {
-      if (index >= cardsShown && other.classList.contains("is-peeking")) {
-        // Keep it at the height it had peeked up to, so it only fades.
-        other.style.translate = getComputedStyle(other).translate;
-        other.classList.remove("is-peeking");
-        other.classList.add("is-leaving");
-      }
-    }
-    cardsShown--;
-    const card = compositionCardItems[cardsShown];
-    card.style.translate = getComputedStyle(card).translate;
-    card.classList.remove("is-revealed");
-    card.classList.add("is-leaving");
+    cardsLockedUntil = performance.now() + CARD_STEP_MS;
+  }
+  else if (cardsShown > cardsTarget) cardsShown--;
+  compositionCards.classList.toggle("is-going-back", !forward);
+  for (const [index, card] of compositionCardItems.entries()) {
+    card.classList.toggle("is-revealed", index < cardsShown);
+    // Going back, nothing peeks: the cards just sink away one at a time, the rightmost first.
+    card.classList.toggle("is-peeking", forward && cardsShown > 0 && index === cardsShown);
   }
   if (cardsShown !== cardsTarget) cardsTimer = setTimeout(stepCards, forward ? CARD_STEP_MS : CARD_LEAVE_STEP_MS);
 }
@@ -168,6 +168,12 @@ function maxPosition() {
 
 function renderPosition(value) {
   position = Math.max(introLeft ? THUMBNAIL_START : 0, Math.min(maxPosition(), value));
+  // Within the card pin, one scroll (or drag) brings in at most one more card, and none at all
+  // while the last one is still rising, so a quick double drag can't skip straight to card 2.
+  if (cardsShown < compositionCardItems.length) {
+    const cardsAllowed = cardsShown + (performance.now() < cardsLockedUntil ? 0 : 1);
+    position = Math.min(position, COMPOSITION_START + cardPinScroll() + cardsAllowed * CARD_SCROLL_STEP);
+  }
   if (position >= THUMBNAIL_START) introLeft = true;
 
   // Each new frame travels upward over the preceding frame.
@@ -205,36 +211,25 @@ function renderPosition(value) {
   topbar.style.opacity = aboutEntered;
   topbar.style.transform = `translate3d(0, ${(1 - aboutEntered) * 120}px, 0)`;
   topbar.style.visibility = aboutEntered > 0 ? "" : "hidden";
+  // The first time the top bar has fully arrived, it folds and unfolds once to show it can.
+  if (!topbarIntroPlayed && aboutEntered >= 0.98) playTopbarIntro();
 
   // While the contents page is pinned, each step of scroll sets off the next card from the left,
   // which then plays its own entrance. Scrolling back hides them in reverse.
   setCardsTarget(position <= pinStart ? 0 : Math.min(compositionCardItems.length, Math.ceil(pinOffset / CARD_SCROLL_STEP)));
 
-  // The footer pieces drop in only once the footer section itself is on screen
-  // (a good part of it showing, and the contents page no longer fading in).
+  // The footer pieces stay where they are, invisible, and softly fade in (without moving) once
+  // about half of the footer is on screen. Only when they are fully shown do they sway, ~3 seconds.
   const footerBounds = compositionFooter.getBoundingClientRect();
-  const footerOnScreen = compositionEntered >= 0.95
-    && footerBounds.top <= window.innerHeight - footerBounds.height * 0.4
-    && footerBounds.bottom > 0;
-  if (footerOnScreen && compositionFooter.classList.contains("is-pending")) {
-    const decorItems = [...compositionFooter.querySelectorAll(".composition__decor > *")];
-    // Each piece gets its own slot (shuffled below) plus a little random jitter,
-    // so they tumble down one after another in no fixed order instead of all at once.
-    const delays = decorItems.map((_, index) => Math.round(index * 70 + random(0, 60)));
-    for (let index = delays.length - 1; index > 0; index--) {
-      const randomIndex = Math.floor(Math.random() * (index + 1));
-      [delays[index], delays[randomIndex]] = [delays[randomIndex], delays[index]];
-    }
-
-    for (const [index, item] of decorItems.entries()) {
-      const translatedY = Number.parseFloat(getComputedStyle(item).translate.split(" ")[1]) || 0;
-      const restingBottom = item.getBoundingClientRect().bottom - translatedY;
-      // Place the entire image above the viewport before the shared drop begins.
-      item.style.setProperty("--drop-height", `${-Math.ceil(restingBottom + 48)}px`);
-      item.style.setProperty("--fall-delay", `${delays[index]}ms`);
-    }
-    compositionFooter.classList.replace("is-pending", "is-revealed");
-  } else if (footerBounds.top >= window.innerHeight + 40) {
+  const footerShown = compositionEntered >= 0.95
+    ? Math.min(Math.max((window.innerHeight - footerBounds.top) / footerBounds.height, 0), 1)
+    : 0;
+  if (footerShown >= 0.5 && !compositionFooter.classList.contains("is-visible")) {
+    compositionFooter.classList.add("is-visible");
+    footerSwayTimer = setTimeout(startFooterSway, FOOTER_SWAY_START);
+  } else if (footerShown === 0 && footerBounds.top >= window.innerHeight) {
+    clearTimeout(footerSwayTimer);
+    compositionFooter.classList.remove("is-visible");
     compositionFooter.classList.replace("is-revealed", "is-pending");
   }
 
@@ -420,6 +415,8 @@ if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
   setIntroProgress(100);
 } else {
   const countDuration = 3200;
+  // Let the intro settle on 0 for a moment before the numbers start climbing.
+  const countDelay = 1000;
   // easeOutCubic: fast at first, then slows down for the last numbers
   // (gentler than easeOutExpo, so 99 doesn't linger too long before 100).
   const easeOut = t => 1 - Math.pow(1 - t, 3);
@@ -432,7 +429,18 @@ if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
     // Once 100 is reached, hold it briefly, then move on to the thumbnail banner (as if SKIP were pressed).
     else setTimeout(leaveIntro, 600);
   }
-  setTimeout(() => requestAnimationFrame(countUp), 500);
+  // Start counting only once the site is actually on screen: the page has finished loading
+  // (so the intro is drawn) and its tab is the one being viewed, not opened in the background.
+  function startCountWhenShown() {
+    if (document.readyState !== "complete") {
+      window.addEventListener("load", startCountWhenShown, { once: true });
+    } else if (document.visibilityState !== "visible") {
+      document.addEventListener("visibilitychange", startCountWhenShown, { once: true });
+    } else {
+      setTimeout(() => requestAnimationFrame(countUp), countDelay);
+    }
+  }
+  startCountWhenShown();
 }
 
 page.addEventListener("pointerdown", event => {
@@ -501,7 +509,33 @@ thumbnailSlide.addEventListener("animationend", event => {
   if (event.animationName === "thumbnail-expand") thumbnailSlide.classList.remove("is-expanding");
 });
 
+function spinTopbarFlower() {
+  topbarFlower.getAnimations().forEach(animation => animation.cancel());
+  topbarFlower.animate(
+    [{ transform: "rotate(0deg)" }, { transform: "rotate(360deg)" }],
+    { duration: 650, easing: "ease-in-out" },
+  );
+}
+
+function playTopbarIntro() {
+  topbarIntroPlayed = true;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  // Fold the menu away, hold a beat, then open it again; a click in between cancels the rest.
+  topbarIntroTimers = [
+    setTimeout(() => {
+      spinTopbarFlower();
+      portfolioMenu.classList.add("is-collapsed");
+    }, 250),
+    setTimeout(() => {
+      spinTopbarFlower();
+      portfolioMenu.classList.remove("is-collapsed");
+    }, 1150),
+  ];
+}
+
 topbarToggle.addEventListener("click", () => {
+  topbarIntroTimers.forEach(clearTimeout);
+  topbarIntroTimers = [];
   // The wiggle hint has done its job once the button has been clicked; stop it for good.
   topbarToggle.classList.remove("is-hinting");
   topbarFlower.getAnimations().forEach(animation => animation.cancel());

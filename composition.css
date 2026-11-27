@@ -1,6 +1,6 @@
 #composition {
   z-index: 3;
-  height: 1757px;
+  height: 2041px;
   background: #fff;
   transform: translate3d(0, 2950px, 0);
   will-change: transform;
@@ -9,7 +9,7 @@
 .composition {
   position: relative;
   width: 1920px;
-  height: 1757px;
+  height: 2041px;
   overflow: hidden;
   background: #fff;
   color: #111;
@@ -30,93 +30,84 @@
 .composition__card h2 { margin: 15px 0 0; font-size: 21px; line-height: 1.4; font-weight: 500; letter-spacing: 0.02em; }
 .composition__card h2 span { display: block; margin-top: 5px; font-weight: 500; }
 
-.composition__footer { position: relative; z-index: 1; height: 450px; overflow: visible; }
-.composition__footer p { position: absolute; z-index: 2; top: 125px; left: 0; width: 100%; margin: 0; color: #ee5144; text-align: center; font: italic 700 40px / 1.4 "Cormorant Infant", serif; letter-spacing: -0.02em; }
-.composition__decor { position: absolute; z-index: 1; inset: 0; pointer-events: none; }
+.composition__footer { position: relative; z-index: 1; height: 734px; overflow: hidden; }
+/* Paper texture behind the footer (cropped by the footer, as in the Figma frame). */
+.composition__footer-paper { position: absolute; z-index: 0; left: -648.21px; top: -355.6px; width: 2818.947px; height: 1583.868px; max-width: none; object-fit: cover; transform: rotate(11.29deg); pointer-events: none; user-select: none; }
+.composition__footer-title { position: absolute; z-index: 2; left: 691px; top: 277px; width: 539px; height: 180px; margin: 0; }
+.composition__footer-title img { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; user-select: none; }
+.composition__decor { position: absolute; z-index: 3; inset: 0; pointer-events: none; }
 .composition__decor img { position: absolute; display: block; max-width: none; user-select: none; }
 .composition__decor-green { position: absolute; display: block; background: url("./assets/profile-flower-green.png") center / 116% 116% no-repeat; }
-.composition__decor-pattern { z-index: 0; left: 331.39px; top: 267.49px; width: 492.35px; height: 194.08px; transform: rotate(10.31deg); }
-.composition__decor-left-collage { z-index: 1; left: -132.28px; top: 156.83px; width: 780.75px; height: 390.38px; transform: rotate(6.17deg); }
-.composition__decor-cyan { z-index: 2; left: 1153.82px; top: 362.08px; width: 294px; height: 137px; transform: rotate(-4.4deg); }
-.composition__decor-flower-blue { z-index: 3; left: 205.2px; top: 193px; width: 150.8px; height: 137.54px; transform: rotate(-27.42deg); }
-.composition__decor-grid { z-index: 4; left: 1273.64px; top: 246.12px; width: 311.19px; height: 116.35px; transform: rotate(153.6deg); }
-.composition__decor-apple-right { z-index: 5; left: 1565.48px; top: 136.87px; width: 381.83px; height: 384.94px; transform: rotate(19.59deg); }
-.composition__decor-purple { z-index: 6; left: 1409.78px; top: 271.47px; width: 220px; height: 189.91px; transform: rotate(-15.88deg); }
-.composition__decor-polka { z-index: 7; left: 917.75px; top: 361.39px; width: 315.04px; height: 108.5px; transform: rotate(-157.39deg); }
-.composition__decor-plaid { z-index: 8; left: 1153px; top: 275px; width: 148px; height: 137px; transform: rotate(180deg); }
-.composition__decor-star { z-index: 9; left: 902.51px; top: 291.13px; width: 273.12px; height: 270.28px; transform: rotate(-99.3deg); }
-.composition__decor-spiral { z-index: 10; left: 504px; top: 305px; width: 218px; height: 236px; }
-.composition__decor-green { z-index: 11; left: 783.6px; top: 310.05px; width: 175.41px; height: 164.94px; transform: rotate(-14.25deg); }
-.composition__decor-red-button { z-index: 12; left: 727px; top: 373px; width: 78px; height: 78px; }
+.composition__decor-pattern { z-index: 0; left: 444.81px; top: 572.3px; width: 427.471px; height: 168.501px; transform: rotate(10.31deg); }
+.composition__decor-left-collage { z-index: 1; left: 42.26px; top: 476.24px; width: 677.866px; height: 338.933px; transform: rotate(6.17deg); }
+.composition__decor-cyan { z-index: 2; left: 1189.04px; top: 645.07px; width: 294px; height: 137px; transform: rotate(-4.4deg); }
+.composition__decor-flower-blue { z-index: 3; left: 335.26px; top: 507.63px; width: 130.93px; height: 119.413px; transform: rotate(-27.42deg); }
+.composition__decor-grid { z-index: 4; left: 1262.9px; top: 553.75px; width: 270.185px; height: 101.019px; transform: rotate(153.6deg); }
+.composition__decor-apple-right { z-index: 5; left: 1516.28px; top: 458.9px; width: 331.51px; height: 334.211px; transform: rotate(19.59deg); }
+.composition__decor-purple { z-index: 6; left: 1381.1px; top: 575.77px; width: 191.013px; height: 164.884px; transform: rotate(-15.88deg); }
+.composition__decor-polka { z-index: 7; left: 953.91px; top: 653.84px; width: 273.523px; height: 94.204px; transform: rotate(-157.39deg); }
+.composition__decor-plaid { z-index: 8; left: 1158.22px; top: 578.84px; width: 128px; height: 119px; transform: rotate(180deg) scaleY(-1); }
+.composition__decor-star { z-index: 9; left: 940.67px; top: 592.84px; width: 237.131px; height: 234.661px; transform: rotate(129.3deg) scaleY(-1); }
+.composition__decor-spiral { z-index: 10; left: 594.22px; top: 604.84px; width: 190px; height: 205px; }
+.composition__decor-green { z-index: 11; left: 837.44px; top: 609.27px; width: 152.298px; height: 143.205px; transform: rotate(-14.25deg); }
+.composition__decor-red-button { z-index: 12; left: 788.22px; top: 663.84px; width: 68px; height: 68px; }
 
 @media (prefers-reduced-motion: no-preference) {
+  /* Each card rises from below inside its own spot: it moves down by a share of its height and
+     the same share is clipped off its bottom, so whatever is below the spot stays hidden.
+     It also fades in a little and eases to a stop, so it arrives softly. */
   .composition__cards.is-scroll-reveal > .composition__card {
+    --card-ease: cubic-bezier(0.33, 1, 0.68, 1);
     opacity: 0;
-    translate: 0 80px;
-    transition: opacity 500ms ease-in, translate 600ms ease-in;
+    translate: 0 100%;
+    clip-path: inset(0 0 100% 0);
+    transition: translate 500ms ease-in, clip-path 500ms ease-in, opacity 500ms ease-in;
   }
 
-  /* The next card waits a moment after the one before it, then comes about 2/10 of the way in. */
+  /* Once the card before it is about 90% up (~650ms into its 1200ms rise), the next card
+     shows its top tenth. */
   .composition__cards.is-scroll-reveal > .composition__card.is-peeking {
-    opacity: 0.2;
-    translate: 0 64px;
-    transition: opacity 500ms ease-out 350ms, translate 650ms cubic-bezier(0.22, 1, 0.36, 1) 350ms;
+    opacity: 0.7;
+    translate: 0 90%;
+    clip-path: inset(0 0 90% 0);
+    transition: translate 900ms var(--card-ease) 650ms, clip-path 900ms var(--card-ease) 650ms, opacity 900ms ease-out 650ms;
   }
 
   .composition__cards.is-scroll-reveal > .composition__card.is-revealed {
     opacity: 1;
     translate: 0 0;
-    transition: opacity 550ms ease-out, translate 700ms cubic-bezier(0.22, 1, 0.36, 1);
+    clip-path: inset(0 0 0 0);
+    transition: translate 1200ms var(--card-ease), clip-path 1200ms var(--card-ease), opacity 900ms ease-out;
   }
 
-  /* Scrolling back, cards fade out right where they are (the rightmost one first). */
-  .composition__cards.is-scroll-reveal > .composition__card.is-leaving {
+  /* Scrolling back, cards sink straight away without waiting. */
+  .composition__cards.is-scroll-reveal.is-going-back > .composition__card {
+    transition-duration: 500ms;
+    transition-delay: 0ms;
+    transition-timing-function: ease-in;
+  }
+
+  .composition__decor > * {
     opacity: 0;
-    translate: none;
-    transition: opacity 450ms ease-out;
+    transition: opacity 900ms ease-in-out;
   }
 
-  .composition__footer.is-pending .composition__decor > * {
-    opacity: 0;
-    translate: 0 var(--drop-height, -1300px);
-  }
+  .composition__footer.is-visible .composition__decor > * { opacity: 1; }
 
+  /* About 3 seconds of swaying that starts lively and settles back to rest. */
   .composition__footer.is-revealed .composition__decor > * {
-    animation: decor-fall 1600ms both;
-    animation-delay: var(--fall-delay, 0ms);
+    animation: decor-alive var(--wiggle-duration, 3000ms) ease-in-out var(--wiggle-delay, 0ms) both;
   }
 
-  .composition__decor-pattern { --start-tilt: -7deg; }
-  .composition__decor-left-collage { --start-tilt: 8deg; }
-  .composition__decor-flower-blue { --start-tilt: -14deg; }
-  .composition__decor-spiral { --start-tilt: 12deg; }
-  .composition__decor-red-button { --start-tilt: -18deg; }
-  .composition__decor-green { --start-tilt: 11deg; }
-  .composition__decor-star { --start-tilt: -9deg; }
-  .composition__decor-polka { --start-tilt: 7deg; }
-  .composition__decor-plaid { --start-tilt: -12deg; }
-  .composition__decor-cyan { --start-tilt: 8deg; }
-  .composition__decor-grid { --start-tilt: -8deg; }
-  .composition__decor-purple { --start-tilt: 12deg; }
-  .composition__decor-apple-right { --start-tilt: -10deg; }
-
-  @keyframes decor-fall {
-    0% {
-      opacity: 0;
-      translate: 0 var(--drop-height, -1300px);
-      rotate: var(--start-tilt, -10deg);
-      animation-timing-function: cubic-bezier(.32, 0, .82, .5);
-    }
-    12% { opacity: 1; }
-    58% {
-      opacity: 1;
-      translate: 0 22px;
-      rotate: 4deg;
-      animation-timing-function: cubic-bezier(.18, .72, .3, 1);
-    }
-    73% { translate: 0 -14px; rotate: -3deg; }
-    85% { translate: 0 6px; rotate: 2deg; }
-    94% { translate: 0 -2px; rotate: -1deg; }
-    100% { opacity: 1; translate: 0 0; rotate: 0deg; }
+  @keyframes decor-alive {
+    0% { rotate: 0deg; translate: 0 0; scale: 1; }
+    10% { rotate: calc(var(--wiggle-rot, 8deg) * 1); translate: calc(var(--wiggle-x, 10px) * 0.6) calc(var(--wiggle-y, 10px) * -1); scale: 1.04; }
+    22% { rotate: calc(var(--wiggle-rot, 8deg) * -0.85); translate: calc(var(--wiggle-x, 10px) * -1) calc(var(--wiggle-y, 10px) * 0.5); scale: 0.98; }
+    35% { rotate: calc(var(--wiggle-rot, 8deg) * 0.7); translate: calc(var(--wiggle-x, 10px) * 0.8) calc(var(--wiggle-y, 10px) * 0.8); scale: 1.03; }
+    48% { rotate: calc(var(--wiggle-rot, 8deg) * -0.55); translate: calc(var(--wiggle-x, 10px) * -0.3) calc(var(--wiggle-y, 10px) * -0.7); scale: 0.99; }
+    61% { rotate: calc(var(--wiggle-rot, 8deg) * 0.4); translate: calc(var(--wiggle-x, 10px) * -0.5) calc(var(--wiggle-y, 10px) * 0.4); scale: 1.02; }
+    74% { rotate: calc(var(--wiggle-rot, 8deg) * -0.25); translate: calc(var(--wiggle-x, 10px) * 0.3) calc(var(--wiggle-y, 10px) * -0.2); scale: 1; }
+    87% { rotate: calc(var(--wiggle-rot, 8deg) * 0.1); translate: calc(var(--wiggle-x, 10px) * -0.1) calc(var(--wiggle-y, 10px) * 0.1); scale: 1; }
+    100% { rotate: 0deg; translate: 0 0; scale: 1; }
   }
 }
