@@ -24,18 +24,48 @@ const introDigits = document.querySelector(".intro__digits");
 const introProgress = document.querySelector(".intro__progress");
 const navLinks = [...document.querySelectorAll(".profile__nav a")];
 
-const INTRO_HEIGHT = 950;
-const THUMBNAIL_HEIGHT = 950;
-const PROFILE_HEIGHT = 1050;
-const COMPOSITION_HEIGHT = 2041;
-const THUMBNAIL_START = INTRO_HEIGHT;
-const PROFILE_START = THUMBNAIL_START + THUMBNAIL_HEIGHT;
-const COMPOSITION_START = PROFILE_START + PROFILE_HEIGHT;
+// Design heights. A page is never shorter than the screen (see fitPages), so the page behind or
+// after it can't show around its edges when the window is tall or the browser is zoomed out.
+const PAGE_WIDTH = 1920;
+let INTRO_HEIGHT = 950;
+let THUMBNAIL_HEIGHT = 950;
+let PROFILE_HEIGHT = 968;
+let COMPOSITION_HEIGHT = 2041;
+let THUMBNAIL_START;
+let PROFILE_START;
+let COMPOSITION_START;
+// On screens wider than the design everything is enlarged to fill the width. All positions below
+// are in design pixels, so the screen height is divided by this scale.
+let pageScale = 1;
+let viewHeight = window.innerHeight;
+
+function fitPages() {
+  pageScale = Math.max(1, document.documentElement.clientWidth / PAGE_WIDTH);
+  viewHeight = window.innerHeight / pageScale;
+  INTRO_HEIGHT = Math.max(950, viewHeight);
+  THUMBNAIL_HEIGHT = Math.max(950, viewHeight);
+  PROFILE_HEIGHT = Math.max(968, viewHeight);
+  COMPOSITION_HEIGHT = Math.max(2041, viewHeight);
+  THUMBNAIL_START = INTRO_HEIGHT;
+  PROFILE_START = THUMBNAIL_START + THUMBNAIL_HEIGHT;
+  COMPOSITION_START = PROFILE_START + PROFILE_HEIGHT;
+
+  page.style.transform = pageScale > 1 ? `scale(${pageScale})` : "";
+  page.style.height = `${viewHeight}px`;
+  page.style.minHeight = "0";
+  introSlide.style.height = `${INTRO_HEIGHT}px`;
+  thumbnailSlide.style.height = `${THUMBNAIL_HEIGHT}px`;
+  aboutSlide.style.height = `${PROFILE_HEIGHT}px`;
+  aboutSlide.style.setProperty("--profile-height", `${PROFILE_HEIGHT}px`);
+  compositionSlide.style.height = `${COMPOSITION_HEIGHT}px`;
+  page.classList.toggle("is-tall", viewHeight > 950);
+}
+fitPages();
 // Once the middle of the contents cards lines up with the middle of the screen, the page
 // stays pinned while the visitor scrolls through one step per card, plus a short hold.
 const CARD_SCROLL_STEP = 560;
 const CARD_PIN_HOLD = 160;
-const TOPBAR_TOP = 40;
+const TOPBAR_TOP = 38;
 let topbarIntroPlayed = false;
 let topbarIntroTimers = [];
 // The footer pieces fade in over 900ms ease-in-out (composition.css), which reaches 30% opacity
@@ -70,13 +100,15 @@ for (const skill of document.querySelectorAll(".profile__skill")) {
   skill.append(meter);
 }
 
-const startingPositions = {
-  "#intro": 0,
-  "#thumbnail": THUMBNAIL_START,
-  "#about-me": PROFILE_START,
-  "#composition": COMPOSITION_START,
-};
-let position = startingPositions[location.hash] ?? 0;
+function startingPosition(hash) {
+  return {
+    "#intro": 0,
+    "#thumbnail": THUMBNAIL_START,
+    "#about-me": PROFILE_START,
+    "#composition": COMPOSITION_START,
+  }[hash] ?? 0;
+}
+let position = startingPosition(location.hash);
 // The intro frame stays put until the SKIP button is pressed.
 let introUnlocked = position > 0;
 // Once the thumbnail has fully covered the intro, the intro is gone for good:
@@ -137,7 +169,7 @@ function cardPinDistance() {
 // How much of a masked slide is still hidden (1 = all of it, 0 = none) while its scroll
 // distance to the top of the screen is `top`.
 function maskHidden(top) {
-  return Math.min(Math.max(top / window.innerHeight, 0), 1);
+  return Math.min(Math.max(top / viewHeight, 0), 1);
 }
 
 // A slide whose top edge is still below the top of the screen stays in place and is uncovered
@@ -157,13 +189,13 @@ function placeMaskedSlide(slide, top) {
 function cardPinScroll() {
   const pageBounds = compositionSlide.getBoundingClientRect();
   const cardsBounds = compositionCards.getBoundingClientRect();
-  const cardsCenter = cardsBounds.top - pageBounds.top + cardsBounds.height / 2;
-  return Math.max(0, cardsCenter - window.innerHeight / 2);
+  const cardsCenter = (cardsBounds.top - pageBounds.top + cardsBounds.height / 2) / pageScale;
+  return Math.max(0, cardsCenter - viewHeight / 2);
 }
 
 function maxPosition() {
-  if (!introUnlocked) return Math.max(0, INTRO_HEIGHT - window.innerHeight);
-  return COMPOSITION_START + cardPinDistance() + Math.max(cardPinScroll(), COMPOSITION_HEIGHT - window.innerHeight);
+  if (!introUnlocked) return Math.max(0, INTRO_HEIGHT - viewHeight);
+  return COMPOSITION_START + cardPinDistance() + Math.max(cardPinScroll(), COMPOSITION_HEIGHT - viewHeight);
 }
 
 function renderPosition(value) {
@@ -177,8 +209,8 @@ function renderPosition(value) {
   if (position >= THUMBNAIL_START) introLeft = true;
 
   // Each new frame travels upward over the preceding frame.
-  const introOverflow = Math.max(0, INTRO_HEIGHT - window.innerHeight);
-  const thumbnailOverflow = Math.max(0, THUMBNAIL_HEIGHT - window.innerHeight);
+  const introOverflow = Math.max(0, INTRO_HEIGHT - viewHeight);
+  const thumbnailOverflow = Math.max(0, THUMBNAIL_HEIGHT - viewHeight);
   const introTop = -Math.min(position, introOverflow);
   const thumbnailTop = Math.max(THUMBNAIL_START - position, -thumbnailOverflow);
   // The about me page is not held in place at its bottom: it keeps scrolling up and the
@@ -194,7 +226,7 @@ function renderPosition(value) {
   placeMaskedSlide(thumbnailSlide, thumbnailTop);
   // The about me page slides up from below the thumbnail and fades up as it comes in.
   aboutSlide.style.transform = `translate3d(0, ${profileTop}px, 0)`;
-  const aboutEntered = Math.min(Math.max((window.innerHeight - profileTop) / (window.innerHeight * 0.7), 0), 1);
+  const aboutEntered = Math.min(Math.max((viewHeight - profileTop) / (viewHeight * 0.7), 0), 1);
   aboutSlide.style.opacity = aboutEntered;
   aboutInner.style.transform = `translate3d(0, ${(1 - aboutEntered) * 120}px, 0)`;
   // Pages fully covered by the next one are hidden, so nothing shows through
@@ -203,7 +235,7 @@ function renderPosition(value) {
   thumbnailSlide.style.visibility = profileTop <= 0 ? "hidden" : "";
   compositionSlide.style.transform = `translate3d(0, ${compositionTop}px, 0)`;
   // The contents page fades up as it scrolls in below the about me page.
-  const compositionEntered = Math.min(Math.max((window.innerHeight - compositionTop) / (window.innerHeight * 0.7), 0), 1);
+  const compositionEntered = Math.min(Math.max((viewHeight - compositionTop) / (viewHeight * 0.7), 0), 1);
   compositionSlide.style.opacity = compositionEntered;
   compositionInner.style.transform = `translate3d(0, ${(1 - compositionEntered) * 120}px, 0)`;
   // The top bar stays put and fades up together with the about me page.
@@ -233,11 +265,11 @@ function renderPosition(value) {
     compositionFooter.classList.replace("is-revealed", "is-pending");
   }
 
-  const current = compositionTop < window.innerHeight / 2
+  const current = compositionTop < viewHeight / 2
     ? "#composition"
-    : profileTop < window.innerHeight / 2
+    : profileTop < viewHeight / 2
       ? "#about-me"
-      : thumbnailTop < window.innerHeight / 2
+      : thumbnailTop < viewHeight / 2
         ? "#thumbnail"
         : "#intro";
   // The thumbnail's pieces walk in only the first time it becomes the current page.
@@ -250,8 +282,8 @@ function renderPosition(value) {
   // down. Scrolling back up until the thumbnail is the current page again fades them out, so
   // they play again the next time about me comes up.
   const detailsRevealed = aboutDetails.classList.contains("is-revealed");
-  if (!detailsRevealed && profileTop <= window.innerHeight * 0.08) aboutDetails.classList.add("is-revealed");
-  else if (detailsRevealed && profileTop >= window.innerHeight / 2) aboutDetails.classList.remove("is-revealed");
+  if (!detailsRevealed && profileTop <= viewHeight * 0.08) aboutDetails.classList.add("is-revealed");
+  else if (detailsRevealed && profileTop >= viewHeight / 2) aboutDetails.classList.remove("is-revealed");
 
   for (const link of navLinks) {
     if (link.getAttribute("href") === current) link.setAttribute("aria-current", "page");
@@ -404,7 +436,14 @@ function playThumbnailEntrance() {
 }
 
 renderPosition(position);
-window.addEventListener("resize", () => renderPosition(position));
+window.addEventListener("resize", () => {
+  // Page starts move with the screen size, so keep the same spot within the current page.
+  const starts = () => [0, THUMBNAIL_START, PROFILE_START, COMPOSITION_START];
+  const before = starts();
+  const index = before.findLastIndex(start => position >= start);
+  fitPages();
+  renderPosition(starts()[index] + position - before[index]);
+});
 
 function setIntroProgress(value) {
   introDigits.textContent = String(value);
@@ -461,7 +500,7 @@ window.addEventListener("pointermove", event => {
   const deltaY = event.clientY - drag.startY;
   if (Math.abs(deltaY) < 3 || Math.abs(deltaY) < Math.abs(deltaX)) return;
   drag.moved = true;
-  renderPosition(drag.startPosition + deltaY);
+  renderPosition(drag.startPosition + deltaY / pageScale);
 });
 
 function finishDrag(event) {
@@ -489,7 +528,7 @@ page.addEventListener("click", event => {
 for (const link of navLinks) {
   link.addEventListener("click", event => {
     event.preventDefault();
-    renderPosition(startingPositions[link.getAttribute("href")] ?? 0);
+    renderPosition(startingPosition(link.getAttribute("href")));
   });
 }
 
@@ -560,5 +599,5 @@ document.addEventListener("wheel", event => {
   if (event.ctrlKey || event.metaKey || Math.abs(event.deltaY) < Math.abs(event.deltaX)) return;
   event.preventDefault();
   // Scrolling never leaves the intro on its own; only the SKIP button opens the way on.
-  renderPosition(position + event.deltaY);
+  renderPosition(position + event.deltaY / pageScale);
 }, { passive: false });
