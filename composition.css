@@ -23,7 +23,13 @@
 .composition__card-image img { pointer-events: none; user-select: none; -webkit-user-drag: none; }
 .composition__card-image img { transform: scale(1); transform-origin: 50% 50%; transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1); will-change: transform; }
 .composition__card-image:hover img { transform: scale(1.06); }
-@media (prefers-reduced-motion: reduce) { .composition__card-image img { transition: none; } }
+/* Hover overlay: dims the thumbnail and shows its three links (Figma frames 밀도 브랜딩, 오호라 리브랜딩). */
+.composition__overlay { position: absolute; z-index: 1; inset: 0; display: flex; align-items: center; justify-content: center; gap: 40px; background: rgba(0, 0, 0, 0.5); opacity: 0; transition: opacity 0.4s ease; }
+.composition__overlay a { color: #fff; font-size: 21px; line-height: 1.4; font-weight: 500; letter-spacing: 0.02em; white-space: nowrap; text-decoration: none; text-decoration-thickness: 5%; text-underline-offset: 6px; pointer-events: none; -webkit-user-drag: none; }
+.composition__card-image:hover .composition__overlay, .composition__overlay:focus-within { opacity: 1; }
+.composition__card-image:hover .composition__overlay a { pointer-events: auto; }
+.composition__overlay a:hover, .composition__overlay a:focus-visible { text-decoration-line: underline; }
+@media (prefers-reduced-motion: reduce) { .composition__card-image img, .composition__overlay { transition: none; } }
 .composition__card-image--mildo img { position: absolute; left: -222px; top: -82px; width: 1008px; height: 953px; max-width: none; }
 .composition__card-image--ohora img { position: absolute; left: -159px; top: -80px; width: 1265px; height: 949px; max-width: none; }
 .composition__card--empty .composition__card-image { background: #e5e5e5; }
@@ -37,20 +43,27 @@
 .composition__footer-title img { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; user-select: none; }
 .composition__decor { position: absolute; z-index: 3; inset: 0; pointer-events: none; }
 .composition__decor img { position: absolute; display: block; max-width: none; user-select: none; }
-.composition__decor-green { position: absolute; display: block; background: url("./assets/profile-flower-green.png") center / 116% 116% no-repeat; }
-.composition__decor-pattern { z-index: 0; left: 444.81px; top: 572.3px; width: 427.471px; height: 168.501px; transform: rotate(10.31deg); }
-.composition__decor-left-collage { z-index: 1; left: 42.26px; top: 476.24px; width: 677.866px; height: 338.933px; transform: rotate(6.17deg); }
-.composition__decor-cyan { z-index: 2; left: 1189.04px; top: 645.07px; width: 294px; height: 137px; transform: rotate(-4.4deg); }
-.composition__decor-flower-blue { z-index: 3; left: 335.26px; top: 507.63px; width: 130.93px; height: 119.413px; transform: rotate(-27.42deg); }
-.composition__decor-grid { z-index: 4; left: 1262.9px; top: 553.75px; width: 270.185px; height: 101.019px; transform: rotate(153.6deg); }
-.composition__decor-apple-right { z-index: 5; left: 1516.28px; top: 458.9px; width: 331.51px; height: 334.211px; transform: rotate(19.59deg); }
-.composition__decor-purple { z-index: 6; left: 1381.1px; top: 575.77px; width: 191.013px; height: 164.884px; transform: rotate(-15.88deg); }
-.composition__decor-polka { z-index: 7; left: 953.91px; top: 653.84px; width: 273.523px; height: 94.204px; transform: rotate(-157.39deg); }
-.composition__decor-plaid { z-index: 8; left: 1158.22px; top: 578.84px; width: 128px; height: 119px; transform: rotate(180deg) scaleY(-1); }
-.composition__decor-star { z-index: 9; left: 940.67px; top: 592.84px; width: 237.131px; height: 234.661px; transform: rotate(129.3deg) scaleY(-1); }
-.composition__decor-spiral { z-index: 10; left: 594.22px; top: 604.84px; width: 190px; height: 205px; }
-.composition__decor-green { z-index: 11; left: 837.44px; top: 609.27px; width: 152.298px; height: 143.205px; transform: rotate(-14.25deg); }
-.composition__decor-red-button { z-index: 12; left: 788.22px; top: 663.84px; width: 68px; height: 68px; }
+.composition__decor-green { position: absolute; display: block; background: url("./assets/footer-flower-green.png") center / 100% 100% no-repeat; }
+/* The source image has wide margins, so only the flower part is shown (as cropped in Figma). */
+.composition__decor-denim { position: absolute; display: block; overflow: hidden; }
+.composition__decor-denim img { left: -16.61%; top: -39.25%; width: 135.74%; height: 188.44%; }
+.composition__decor-flower-spiral { z-index: 0; left: -44px; top: 440px; width: 167px; height: 167px; }
+.composition__decor-pattern { z-index: 1; left: 288.86px; top: 583.61px; width: 435.845px; height: 171.801px; transform: rotate(10.31deg); }
+.composition__decor-grid { z-index: 2; left: 1308.03px; top: 571.85px; width: 270.185px; height: 101.019px; transform: rotate(152.39deg); }
+.composition__decor-stripe { z-index: 3; left: 1657.42px; top: 646.55px; width: 343.727px; height: 139.534px; transform: rotate(-24.75deg); }
+.composition__decor-denim { z-index: 4; left: 1721px; top: 428px; width: 244px; height: 248px; }
+.composition__decor-left-collage { z-index: 5; left: -63.74px; top: 486.46px; width: 677.866px; height: 338.933px; transform: rotate(6.17deg); }
+.composition__decor-cyan { z-index: 6; left: 1189.04px; top: 645.07px; width: 294px; height: 137px; transform: rotate(-4.4deg); }
+.composition__decor-flower-blue { z-index: 7; left: 204.14px; top: 524.44px; width: 130.93px; height: 119.413px; transform: rotate(-27.42deg); }
+.composition__decor-apple-right { z-index: 8; left: 1501.43px; top: 478.9px; width: 331.51px; height: 334.211px; transform: rotate(19.59deg); }
+.composition__decor-purple { z-index: 9; left: 1375.91px; top: 608.99px; width: 191.013px; height: 164.884px; transform: rotate(-15.88deg); }
+.composition__decor-polka { z-index: 10; left: 942.15px; top: 638.29px; width: 273.523px; height: 94.204px; transform: rotate(-169.88deg); }
+.composition__decor-plaid { z-index: 11; left: 1184px; top: 633px; width: 128px; height: 119px; transform: rotate(180deg) scaleY(-1); }
+.composition__decor-star { z-index: 12; left: 805.32px; top: 600.74px; width: 237.131px; height: 234.661px; transform: rotate(129.3deg) scaleY(-1); }
+.composition__decor-spiral { z-index: 13; left: 535px; top: 605px; width: 190px; height: 205px; }
+.composition__decor-green { z-index: 14; left: 717.28px; top: 621.54px; width: 152.298px; height: 143.205px; transform: rotate(-14.25deg); }
+.composition__decor-red-button { z-index: 15; left: 690px; top: 612px; width: 68px; height: 68px; }
+.composition__decor-blue-button { z-index: 16; left: 1092.21px; top: 614.68px; width: 113px; height: 111px; transform: rotate(23.04deg); }
 
 @media (prefers-reduced-motion: no-preference) {
   /* Each card rises from below inside its own spot: it moves down by a share of its height and
@@ -85,6 +98,21 @@
     transition-duration: 500ms;
     transition-delay: 0ms;
     transition-timing-function: ease-in;
+  }
+
+  /* Mask reveal: the title is uncovered from left to right, in writing order, while the image
+     inside the mask settles from slightly larger. It resets once the footer is off screen. */
+  .composition__footer-title { clip-path: inset(0 100% 0 0); }
+  .composition__footer-title img { transform: translateX(-6%) scale(1.12); }
+
+  .composition__footer.is-visible .composition__footer-title {
+    clip-path: inset(0 0 0 0);
+    transition: clip-path 1100ms cubic-bezier(0.45, 0.2, 0.3, 1);
+  }
+
+  .composition__footer.is-visible .composition__footer-title img {
+    transform: none;
+    transition: transform 1400ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .composition__decor > * {

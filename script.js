@@ -476,6 +476,9 @@ function finishDrag(event) {
 window.addEventListener("pointerup", finishDrag);
 window.addEventListener("pointercancel", finishDrag);
 
+// Dragging a thumbnail link moves the page instead of dragging the link itself.
+compositionCards.addEventListener("dragstart", event => event.preventDefault());
+
 page.addEventListener("click", event => {
   if (!suppressClick) return;
   event.preventDefault();
