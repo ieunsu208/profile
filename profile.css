@@ -79,7 +79,7 @@ body { width: 1920px; height: 100svh; min-height: 100svh; overflow: visible; }
 .profile__photo { position: absolute; left: 97px; top: 170px; width: 410px; height: 494px; background: #f4f4f4; }
 .profile__flower-green { left: 26px; top: 81px; width: 216px; height: 222px; }
 .profile__star { left: 434px; top: 600px; width: 162px; height: 143px; }
-.profile__topbar { position: absolute; z-index: 10; right: 111px; top: 1940px; width: 645px; height: 85px; }
+.profile__topbar { position: absolute; z-index: 10; right: 111px; top: 1930px; width: 645px; height: 85px; }
 .profile__topbar-toggle { position: absolute; left: 551px; top: 0; width: 94px; height: 85px; padding: 0; border: 0; background: transparent; cursor: pointer; }
 /* Until the button is clicked once, it shakes briefly every few seconds to invite a click. */
 .profile__topbar-toggle.is-hinting { animation: topbar-toggle-wiggle 4s ease-in-out 1s infinite; }
@@ -96,10 +96,10 @@ body { width: 1920px; height: 100svh; min-height: 100svh; overflow: visible; }
 .profile__identity { position: absolute; left: 97px; top: 692px; }
 .profile__names { display: flex; align-items: center; gap: 22px; white-space: nowrap; }
 .profile__names h2 { margin: 0; font-size: 38px; letter-spacing: -0.02em; line-height: 1.4; font-weight: 600; }
-.profile__names span { font-size: 19px; letter-spacing: -0.02em; line-height: 1.4; font-weight: 500; }
+.profile__names span { font-size: 18px; letter-spacing: -0.02em; line-height: 1.4; font-weight: 500; }
 .profile__contact { margin: 22px 0 0; padding-left: 2px; display: grid; gap: 10px; }
 .profile__contact div { display: grid; grid-template-columns: 112px auto; align-items: center; }
-.profile__contact dt, .profile__contact dd { margin: 0; font-size: 19px; line-height: 1.4; font-weight: 500; letter-spacing: 0.02em; }
+.profile__contact dt, .profile__contact dd { margin: 0; font-size: 18px; line-height: 1.4; font-weight: 500; letter-spacing: 0.02em; }
 .profile__contact dt { color: #7383a0; }
 
 /* Right-side texts fade up one after another once the about me page is in view. */
@@ -116,11 +116,11 @@ body { width: 1920px; height: 100svh; min-height: 100svh; overflow: visible; }
   transition-delay: calc(var(--seq, 0) * 90ms + 100ms);
 }
 
-.profile__details { position: absolute; left: 797px; top: 170px; width: 1072px; }
+.profile__details { position: absolute; left: 797px; top: 213px; width: 1072px; }
 .profile__detail { position: absolute; left: 0; width: 100%; display: grid; grid-template-columns: 252px 1fr; }
 .profile__detail--education { top: 0; }
-.profile__detail--certification { top: 236px; }
-.profile__detail--skills { top: 472px; grid-template-columns: 256px 1fr; }
+.profile__detail--certification { top: 190.5px; }
+.profile__detail--skills { top: 381px; grid-template-columns: 256px 1fr; }
 .profile__detail h3 {
   margin: 0;
   color: #ee5144;
@@ -129,13 +129,13 @@ body { width: 1920px; height: 100svh; min-height: 100svh; overflow: visible; }
 }
 .profile__detail--education h3 { line-height: 1; }
 .profile__entries { display: grid; gap: 10px; align-content: start; }
-.profile__entries > div { display: grid; grid-template-columns: 126px 1fr; align-items: center; min-height: 27px; white-space: nowrap; }
-.profile__entries time { color: #737373; font-size: 19px; line-height: 1.4; font-weight: 400; letter-spacing: 0.02em; }
-.profile__entries span { color: #111; font-size: 19px; line-height: 1.4; font-weight: 500; letter-spacing: 0.02em; }
+.profile__entries > div { display: grid; grid-template-columns: 122px 1fr; align-items: center; min-height: 25px; white-space: nowrap; }
+.profile__entries time { color: #737373; font-size: 18px; line-height: 1.4; font-weight: 400; letter-spacing: 0.02em; }
+.profile__entries span { color: #111; font-size: 18px; line-height: 1.4; font-weight: 500; letter-spacing: 0.02em; }
 
 .profile__skills { display: grid; grid-template-columns: 341px 1fr; column-gap: 51px; }
 .profile__skill-column { display: grid; gap: 24px; align-content: start; }
-.profile__skill { display: grid; grid-template-columns: 126px 169px; align-items: center; min-height: 27px; white-space: nowrap; color: #111; font-size: 19px; line-height: 1.4; font-weight: 500; letter-spacing: 0.02em; }
+.profile__skill { display: grid; grid-template-columns: 126px 169px; align-items: center; min-height: 25px; white-space: nowrap; color: #111; font-size: 18px; line-height: 1.4; font-weight: 500; letter-spacing: 0.02em; }
 .profile__skill-column:last-child { gap: 28px; }
 .profile__skill-column:last-child .profile__skill { grid-template-columns: 178px 169px; }
 .profile__meter { position: relative; display: flex; justify-content: space-between; align-items: center; width: 169px; height: 14px; }

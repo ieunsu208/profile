@@ -65,7 +65,7 @@ fitPages();
 // stays pinned while the visitor scrolls through one step per card, plus a short hold.
 const CARD_SCROLL_STEP = 560;
 const CARD_PIN_HOLD = 160;
-const TOPBAR_TOP = 38;
+const TOPBAR_TOP = 28;
 let topbarIntroPlayed = false;
 let topbarIntroTimers = [];
 // The footer pieces fade in over 900ms ease-in-out (composition.css), which reaches 30% opacity
