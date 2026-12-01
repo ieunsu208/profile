@@ -517,6 +517,10 @@ window.addEventListener("pointercancel", finishDrag);
 
 // Dragging a thumbnail link moves the page instead of dragging the link itself.
 compositionCards.addEventListener("dragstart", event => event.preventDefault());
+// Drop focus after a pointer click so the hover overlay does not stay open (keyboard clicks have detail 0).
+compositionCards.addEventListener("click", event => {
+  if (event.detail > 0) event.target.closest(".composition__overlay a")?.blur();
+});
 
 page.addEventListener("click", event => {
   if (!suppressClick) return;

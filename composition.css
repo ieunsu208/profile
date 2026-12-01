@@ -26,7 +26,7 @@
 /* Hover overlay: dims the thumbnail and shows its three links (Figma frames 밀도 브랜딩, 오호라 리브랜딩). */
 .composition__overlay { position: absolute; z-index: 1; inset: 0; display: flex; align-items: center; justify-content: center; gap: 40px; background: rgba(0, 0, 0, 0.5); opacity: 0; transition: opacity 0.4s ease; }
 .composition__overlay a { color: #fff; font-size: 21px; line-height: 1.4; font-weight: 500; letter-spacing: 0.02em; white-space: nowrap; text-decoration: none; text-decoration-thickness: 5%; text-underline-offset: 6px; pointer-events: none; -webkit-user-drag: none; }
-.composition__card-image:hover .composition__overlay, .composition__overlay:focus-within { opacity: 1; }
+.composition__card-image:hover .composition__overlay, .composition__overlay:has(a:focus-visible) { opacity: 1; }
 .composition__card-image:hover .composition__overlay a { pointer-events: auto; }
 .composition__overlay a:hover, .composition__overlay a:focus-visible { text-decoration-line: underline; }
 @media (prefers-reduced-motion: reduce) { .composition__card-image img, .composition__overlay { transition: none; } }
