@@ -59,6 +59,11 @@ function fitPages() {
   aboutSlide.style.setProperty("--profile-height", `${PROFILE_HEIGHT}px`);
   compositionSlide.style.height = `${COMPOSITION_HEIGHT}px`;
   page.classList.toggle("is-tall", viewHeight > 950);
+  // Cards rise from just below the bottom of the screen: measure how far that is from their spot
+  // at the moment they are pinned (row centred on screen, or at its own place on very tall screens).
+  const cardsTop = compositionCards.offsetTop;
+  const cardsPinShift = Math.max(0, cardsTop + compositionCards.offsetHeight / 2 - viewHeight / 2);
+  compositionCards.style.setProperty("--card-rise", `${Math.ceil(viewHeight - (cardsTop - cardsPinShift))}px`);
 }
 fitPages();
 // Once the middle of the contents cards lines up with the middle of the screen, the page
@@ -94,7 +99,7 @@ for (const skill of document.querySelectorAll(".profile__skill")) {
   const score = Number(skill.dataset.score);
   const meter = document.createElement("span");
   meter.className = "profile__meter";
-  meter.style.setProperty("--fill", `${(score - 1) * 25}%`);
+  meter.style.setProperty("--fill-ratio", (score - 1) / 4);
   meter.setAttribute("aria-label", `숙련도 5점 중 ${score}점`);
   meter.innerHTML = "<i></i>".repeat(5);
   skill.append(meter);

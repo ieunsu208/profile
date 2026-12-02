@@ -75,10 +75,12 @@ body { width: 1920px; height: 100svh; min-height: 100svh; overflow: visible; }
   letter-spacing: -0.02em;
 }
 .profile__canvas img { position: absolute; display: block; max-width: none; pointer-events: none; user-select: none; }
-.profile__paper { left: 556px; top: -62px; width: 1394px; height: max(1069px, calc(var(--profile-height, 968px) + 62px)); }
-.profile__photo { position: absolute; left: 97px; top: 170px; width: 410px; height: 494px; background: #f4f4f4; }
+/* Torn paper turned -90° so its torn edge faces left (Figma: 1634×1433 box at 556, -211).
+   It is rotated about its top-left corner; on very tall screens it stretches to reach the bottom. */
+.profile__paper { --paper-h: max(1433px, calc(var(--profile-height, 968px) + 211px)); left: 556px; top: calc(-211px + var(--paper-h)); width: var(--paper-h); height: 1634.4px; transform: rotate(-90deg); transform-origin: 0 0; }
+.profile__photo { position: absolute; left: 97px; top: 173px; width: 410px; height: 494px; background: #f5f5f5; }
 .profile__flower-green { left: 26px; top: 81px; width: 216px; height: 222px; }
-.profile__star { left: 434px; top: 600px; width: 162px; height: 143px; }
+.profile__star { left: 434px; top: 603px; width: 162px; height: 143px; }
 .profile__topbar { position: absolute; z-index: 10; right: 111px; top: 1930px; width: 645px; height: 85px; }
 .profile__topbar-toggle { position: absolute; left: 551px; top: 0; width: 94px; height: 85px; padding: 0; border: 0; background: transparent; cursor: pointer; }
 /* Until the button is clicked once, it shakes briefly every few seconds to invite a click. */
@@ -93,14 +95,15 @@ body { width: 1920px; height: 100svh; min-height: 100svh; overflow: visible; }
 @media (prefers-reduced-motion: reduce) { .profile__topbar-toggle.is-hinting { animation: none; } }
 .profile__topbar-toggle:focus-visible { outline: 3px solid #ee5144; outline-offset: 3px; border-radius: 22px; }
 .profile__flower-blue { position: absolute; display: block; left: 0; top: 0; width: 94px; height: 85px; pointer-events: none; user-select: none; }
-.profile__identity { position: absolute; left: 97px; top: 692px; }
-.profile__names { display: flex; align-items: center; gap: 22px; white-space: nowrap; }
+.profile__identity { position: absolute; left: 97px; top: 683px; color: #000; }
+.profile__names { display: flex; align-items: flex-end; gap: 12px; white-space: nowrap; }
 .profile__names h2 { margin: 0; font-size: 38px; letter-spacing: -0.02em; line-height: 1.4; font-weight: 600; }
-.profile__names span { font-size: 18px; letter-spacing: -0.02em; line-height: 1.4; font-weight: 500; }
+.profile__names span { padding-bottom: 4px; color: #606060; font-size: 18px; letter-spacing: -0.02em; line-height: 1.4; font-weight: 500; }
 .profile__contact { margin: 22px 0 0; padding-left: 2px; display: grid; gap: 10px; }
-.profile__contact div { display: grid; grid-template-columns: 112px auto; align-items: center; }
+.profile__contact div { display: grid; grid-template-columns: 107px auto; align-items: center; }
+.profile__contact div:first-child { grid-template-columns: 111px auto; }
 .profile__contact dt, .profile__contact dd { margin: 0; font-size: 18px; line-height: 1.4; font-weight: 500; letter-spacing: 0.02em; }
-.profile__contact dt { color: #7383a0; }
+.profile__contact dt { color: #606060; }
 
 /* Right-side texts fade up one after another once the about me page is in view. */
 /* Going back to the thumbnail, they all fade out together quickly so they can play again. */
@@ -116,34 +119,34 @@ body { width: 1920px; height: 100svh; min-height: 100svh; overflow: visible; }
   transition-delay: calc(var(--seq, 0) * 90ms + 100ms);
 }
 
-.profile__details { position: absolute; left: 797px; top: 213px; width: 1072px; }
-.profile__detail { position: absolute; left: 0; width: 100%; display: grid; grid-template-columns: 252px 1fr; }
-.profile__detail--education { top: 0; }
-.profile__detail--certification { top: 190.5px; }
-.profile__detail--skills { top: 381px; grid-template-columns: 256px 1fr; }
+/* Education, Certification and Skill stack 85px apart; each title is 122px wide, then 98px to its rows. */
+.profile__details { position: absolute; left: 822px; top: 223px; display: flex; flex-direction: column; gap: 85px; color: #000; }
+.profile__detail { display: grid; grid-template-columns: 122px auto; column-gap: 98px; align-items: start; }
 .profile__detail h3 {
   margin: 0;
   color: #ee5144;
-  font: italic 700 38px / 1.4 "Cormorant Infant", serif;
+  font: italic 700 30px / 1.4 "Cormorant Infant", serif;
   letter-spacing: -0.02em;
+  white-space: nowrap;
 }
-.profile__detail--education h3 { line-height: 1; }
+.profile__detail--education h3 { line-height: 38px; }
 .profile__entries { display: grid; gap: 10px; align-content: start; }
-.profile__entries > div { display: grid; grid-template-columns: 122px 1fr; align-items: center; min-height: 25px; white-space: nowrap; }
-.profile__entries time { color: #737373; font-size: 18px; line-height: 1.4; font-weight: 400; letter-spacing: 0.02em; }
-.profile__entries span { color: #111; font-size: 18px; line-height: 1.4; font-weight: 500; letter-spacing: 0.02em; }
+.profile__entries > div { display: grid; grid-template-columns: 79px auto; column-gap: 30px; align-items: center; min-height: 25px; white-space: nowrap; }
+.profile__entries time { color: #666; font-size: 18px; line-height: 1.4; font-weight: 400; letter-spacing: 0.02em; }
+.profile__entries span { color: #000; font-size: 18px; line-height: 1.4; font-weight: 500; letter-spacing: 0.02em; }
 
-.profile__skills { display: grid; grid-template-columns: 341px 1fr; column-gap: 51px; }
+.profile__skills { display: grid; grid-template-columns: 294px 355px; column-gap: 80px; }
 .profile__skill-column { display: grid; gap: 24px; align-content: start; }
-.profile__skill { display: grid; grid-template-columns: 126px 169px; align-items: center; min-height: 25px; white-space: nowrap; color: #111; font-size: 18px; line-height: 1.4; font-weight: 500; letter-spacing: 0.02em; }
+.profile__skill { display: grid; grid-template-columns: 65px 169px; column-gap: 60px; align-items: center; min-height: 25px; white-space: nowrap; color: #000; font-size: 18px; line-height: 1.4; font-weight: 500; letter-spacing: 0.02em; }
 .profile__skill-column:last-child { gap: 28px; }
-.profile__skill-column:last-child .profile__skill { grid-template-columns: 178px 169px; }
-.profile__meter { position: relative; display: flex; justify-content: space-between; align-items: center; width: 169px; height: 14px; }
-.profile__meter::before { content: ""; position: absolute; z-index: 0; left: 0; right: 0; top: 6px; height: 2px; background: #d9d9d9; }
-.profile__meter::after { content: ""; position: absolute; z-index: 0; left: 0; top: 6px; height: 2px; width: var(--fill); background: #ee5144; }
+.profile__skill-column:last-child .profile__skill { grid-template-columns: 126px 169px; }
+/* Meter (Figma Group 1–9): 9px dots joined by a 3px line, red up to the score, #dadada after. */
+.profile__meter { position: relative; display: flex; justify-content: space-between; align-items: center; width: 169px; height: 9px; }
+.profile__meter::before { content: ""; position: absolute; z-index: 0; left: 4.5px; right: 4.5px; top: 3px; height: 3px; border-radius: 2px; background: #dadada; }
+.profile__meter::after { content: ""; position: absolute; z-index: 0; left: 4.5px; top: 3px; height: 3px; width: calc((100% - 9px) * var(--fill-ratio, 1)); border-radius: 2px; background: #ee5144; }
 .profile__meter i { position: relative; z-index: 1; width: 9px; height: 9px; border-radius: 50%; background: #ee5144; }
 .profile__skill[data-score="3"] .profile__meter i:nth-child(n + 4),
-.profile__skill[data-score="4"] .profile__meter i:nth-child(n + 5) { background: #d9d9d9; }
+.profile__skill[data-score="4"] .profile__meter i:nth-child(n + 5) { background: #dadada; }
 
 .profile__nav {
   position: absolute;

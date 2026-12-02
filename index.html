@@ -12,8 +12,8 @@
     <link rel="preload" href="./fonts/cormorant-infant-700-italic.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="./fonts/mulmaru-regular.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="./style.css?v=8" />
-    <link rel="stylesheet" href="./profile.css?v=20" />
-    <link rel="stylesheet" href="./composition.css?v=36" />
+    <link rel="stylesheet" href="./profile.css?v=21" />
+    <link rel="stylesheet" href="./composition.css?v=42" />
   </head>
   <body>
     <main class="page">
@@ -69,7 +69,7 @@
       <section class="slide" id="about-me" aria-label="개인 정보">
         <div class="profile">
           <div class="profile__canvas" id="profile-canvas">
-            <img class="profile__paper" src="./assets/profile-paper.png" alt="" />
+            <img class="profile__paper" src="./assets/profile-paper-torn.png" alt="" />
             <div class="profile__photo" aria-label="프로필 사진 자리"></div>
             <div class="profile__identity">
               <div class="profile__names"><h2>이은수</h2><span>Lee Eun Su</span></div>
@@ -125,27 +125,32 @@
         <div class="composition">
           <div class="composition__gallery">
             <div class="composition__cards">
-              <article class="composition__card">
+              <article class="composition__card composition__card--mildo">
                 <div class="composition__card-image composition__card-image--mildo"><img src="./개인 프로필 이미지/Free_iMac_Mockup_1 copy 2.png" alt="밀도 브랜딩 웹사이트 화면" />
                   <div class="composition__overlay">
-                    <a href="https://ieunsu208.github.io/MILDO_process/" target="_blank" title="프로세스 연결">프로세스</a>
-                    <a href="https://ieunsu208.github.io/main_page/" target="_blank" title="웹사이트 연결">웹사이트</a>
-                    <a href="사이트 링크" target="_blank" title="PDF 연결">PDF</a>
+                    <a href="https://ieunsu208.github.io/MILDO_process/" target="_blank" title="프로세스 연결" data-label="프로세스">프로세스</a>
+                    <a href="https://ieunsu208.github.io/main_page/" target="_blank" title="웹사이트 연결" data-label="웹사이트">웹사이트</a>
+                    <a href="사이트 링크" target="_blank" title="PDF 연결" data-label="PDF">PDF</a>
                   </div>
                 </div>
-                <h2>밀도 브랜딩<span>MILDO Branding</span></h2>
+                <div class="composition__card-caption">
+                  <h2>밀도 브랜딩<span>MILDO Branding</span></h2>
+                  <p class="composition__card-period"><time datetime="2026-05">2026.05</time> - <time datetime="2026-10">2026.10</time></p>
+                </div>
               </article>
-              <article class="composition__card">
-                <div class="composition__card-image composition__card-image--ohora"><img src="./개인 프로필 이미지/MacBook_Mockup_1 copy 1.png" alt="오호라 리브랜딩 웹사이트 화면" />
+              <article class="composition__card composition__card--ohora">
+                <div class="composition__card-image composition__card-image--ohora"><img src="./개인 프로필 이미지/ohora-macbook-mockup.jpg?v=3" alt="오호라 리브랜딩 웹사이트 화면" />
                   <div class="composition__overlay">
-                    <a href="사이트 링크" target="_blank" title="프로세스 연결">프로세스</a>
-                    <a href="사이트 링크" target="_blank" title="웹사이트 연결">웹사이트</a>
-                    <a href="사이트 링크" target="_blank" title="PDF 연결">PDF</a>
+                    <a href="사이트 링크" target="_blank" title="프로세스 연결" data-label="프로세스">프로세스</a>
+                    <a href="사이트 링크" target="_blank" title="웹사이트 연결" data-label="웹사이트">웹사이트</a>
+                    <a href="사이트 링크" target="_blank" title="PDF 연결" data-label="PDF">PDF</a>
                   </div>
                 </div>
-                <h2>오호라 리브랜딩<span>ohora ReBranding</span></h2>
+                <div class="composition__card-caption">
+                  <h2>오호라 리브랜딩<span>ohora ReBranding</span></h2>
+                  <p class="composition__card-period"><time datetime="2026-11">2026.11</time> - <time datetime="2026-12">2026.12</time></p>
+                </div>
               </article>
-              <div class="composition__card composition__card--empty" aria-hidden="true"><div class="composition__card-image"></div></div>
             </div>
           </div>
           <footer class="composition__footer">
@@ -185,6 +190,6 @@
         </button>
       </div>
     </main>
-    <script src="./script.js?v=69"></script>
+    <script src="./script.js?v=71"></script>
   </body>
 </html>

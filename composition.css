@@ -1,3 +1,32 @@
+@font-face {
+  font-family: "Pretendard";
+  src: url("./fonts/pretendard-300.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Pretendard";
+  src: url("./fonts/pretendard-500.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Pretendard";
+  src: url("./fonts/pretendard-400.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Cormorant Infant";
+  src: url("./fonts/cormorant-infant-500.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+}
+
 #composition {
   z-index: 3;
   height: 2041px;
@@ -16,25 +45,38 @@
   font-family: "Paperlogy", sans-serif;
   letter-spacing: -0.02em;
 }
-.composition__gallery { position: relative; height: 1307px; }
-.composition__cards { position: absolute; left: 83px; top: 211px; display: grid; grid-template-columns: repeat(3, 564px); gap: 20px; }
+/* Above the footer, so cards rising from the bottom of the screen pass over it. */
+.composition__gallery { position: relative; z-index: 2; height: 1307px; }
+/* Figma "구성": two cards of different widths (840 / 894) sharing one 674px row, 20px apart. */
+.composition__cards { position: absolute; left: 76px; top: 252px; display: grid; grid-template-columns: 840px 894px; gap: 20px; }
 .composition__card { margin: 0; }
-.composition__card-image { position: relative; width: 564px; height: 813px; overflow: hidden; background: #d9d9d9; }
+.composition__card-image { position: relative; width: 100%; height: 674px; overflow: hidden; background: #d9d9d9; }
 .composition__card-image img { pointer-events: none; user-select: none; -webkit-user-drag: none; }
-.composition__card-image img { transform: scale(1); transform-origin: 50% 50%; transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1); will-change: transform; }
-.composition__card-image:hover img { transform: scale(1.06); }
-/* Hover overlay: dims the thumbnail and shows its three links (Figma frames 밀도 브랜딩, 오호라 리브랜딩). */
-.composition__overlay { position: absolute; z-index: 1; inset: 0; display: flex; align-items: center; justify-content: center; gap: 40px; background: rgba(0, 0, 0, 0.5); opacity: 0; transition: opacity 0.4s ease; }
-.composition__overlay a { color: #fff; font-size: 21px; line-height: 1.4; font-weight: 500; letter-spacing: 0.02em; white-space: nowrap; text-decoration: none; text-decoration-thickness: 5%; text-underline-offset: 6px; pointer-events: none; -webkit-user-drag: none; }
-.composition__card-image:hover .composition__overlay, .composition__overlay:has(a:focus-visible) { opacity: 1; }
-.composition__card-image:hover .composition__overlay a { pointer-events: auto; }
-.composition__overlay a:hover, .composition__overlay a:focus-visible { text-decoration-line: underline; }
-@media (prefers-reduced-motion: reduce) { .composition__card-image img, .composition__overlay { transition: none; } }
-.composition__card-image--mildo img { position: absolute; left: -222px; top: -82px; width: 1008px; height: 953px; max-width: none; }
-.composition__card-image--ohora img { position: absolute; left: -159px; top: -80px; width: 1265px; height: 949px; max-width: none; }
-.composition__card--empty .composition__card-image { background: #e5e5e5; }
-.composition__card h2 { margin: 15px 0 0; font-size: 21px; line-height: 1.4; font-weight: 500; letter-spacing: 0.02em; }
-.composition__card h2 span { display: block; margin-top: 5px; font-weight: 500; }
+/* Hover (Figma "마우스 호버"): the dim layer rises from the bottom of the card, the links follow
+   a moment later, and the photo lifts a little (MILDO 31px, ohora 20px, as in the frame). */
+.composition__card-image { --hover-ease: cubic-bezier(0.22, 1, 0.36, 1); --image-lift: -31px; }
+.composition__card-image img { transform: translateY(0); transition: transform 0.7s var(--hover-ease); will-change: transform; }
+.composition__card-image:is(:hover, :has(a:focus-visible)) img { transform: translateY(var(--image-lift)); }
+.composition__overlay { position: absolute; z-index: 1; inset: 0; display: flex; align-items: flex-start; justify-content: center; gap: 40px; padding-top: 582px; background: rgba(0, 0, 0, 0.4); transform: translateY(100%); transition: transform 0.6s var(--hover-ease); }
+.composition__card-image:is(:hover, :has(a:focus-visible)) .composition__overlay { transform: translateY(0); }
+.composition__overlay a { display: inline-flex; flex-direction: column; align-items: center; color: #fff; font-family: "Pretendard", sans-serif; font-size: 22px; line-height: 1.4; font-weight: 300; letter-spacing: 0.44px; white-space: nowrap; text-decoration: none; text-decoration-thickness: 5%; text-underline-offset: 6px; pointer-events: none; -webkit-user-drag: none; opacity: 0; transform: translateY(16px); transition: opacity 0.3s ease, transform 0.3s ease, font-weight 0s; }
+/* Reserves the Medium width so the row doesn't shift when a link turns bold. */
+.composition__overlay a::after { content: attr(data-label); height: 0; overflow: hidden; visibility: hidden; font-weight: 500; }
+.composition__card-image:is(:hover, :has(a:focus-visible)) .composition__overlay a { opacity: 1; transform: translateY(0); pointer-events: auto; transition: opacity 0.5s ease 0.2s, transform 0.6s var(--hover-ease) 0.2s; }
+.composition__card-image:is(:hover, :has(a:focus-visible)) .composition__overlay a:nth-child(2) { transition-delay: 0.26s; }
+.composition__card-image:is(:hover, :has(a:focus-visible)) .composition__overlay a:nth-child(3) { transition-delay: 0.32s; }
+.composition__overlay a:hover, .composition__overlay a:focus-visible { font-weight: 500; text-decoration-line: underline; }
+@media (prefers-reduced-motion: reduce) { .composition__card-image img, .composition__overlay, .composition__overlay a { transition: none !important; } }
+.composition__card-image--mildo { background: #e5e5e5; }
+.composition__card-image--mildo img { position: absolute; left: 115px; top: -53px; width: 825px; height: 779px; max-width: none; }
+.composition__card-image--ohora { --image-lift: -20px; background: #210d06; }
+.composition__card-image--ohora img { position: absolute; left: -179px; top: -68px; width: 1416px; height: 796px; max-width: none; object-fit: cover; }
+/* Caption row: Korean + English name on the left, project period on the right. */
+.composition__card-caption { display: flex; align-items: flex-end; justify-content: space-between; margin-top: 20px; padding: 0 10px; color: #000; line-height: 1.4; white-space: nowrap; }
+.composition__card--ohora .composition__card-caption { padding-left: 20px; }
+.composition__card h2 { display: flex; align-items: flex-end; gap: 12px; margin: 0; font-family: "Paperlogy", sans-serif; font-size: 22px; line-height: 1.4; font-weight: 400; letter-spacing: 0.44px; }
+.composition__card h2 span { font-family: "Cormorant Infant", serif; font-size: 21px; font-style: normal; font-weight: 500; letter-spacing: 0.42px; }
+.composition__card-period { margin: 0; font-family: "Pretendard", sans-serif; font-size: 22px; line-height: 1.4; font-weight: 400; letter-spacing: -0.88px; }
 
 .composition__footer { position: relative; z-index: 1; height: 734px; overflow: hidden; }
 /* Paper texture behind the footer (cropped by the footer, as in the Figma frame). */
@@ -66,31 +108,24 @@
 .composition__decor-blue-button { z-index: 16; left: 1092.21px; top: 614.68px; width: 113px; height: 111px; transform: rotate(23.04deg); }
 
 @media (prefers-reduced-motion: no-preference) {
-  /* Each card rises from below inside its own spot: it moves down by a share of its height and
-     the same share is clipped off its bottom, so whatever is below the spot stays hidden.
-     It also fades in a little and eases to a stop, so it arrives softly. */
+  /* Each card starts just below the bottom of the screen (--card-rise, set in script.js) and
+     slides up into its spot, easing to a stop. */
   .composition__cards.is-scroll-reveal > .composition__card {
     --card-ease: cubic-bezier(0.33, 1, 0.68, 1);
-    opacity: 0;
-    translate: 0 100%;
-    clip-path: inset(0 0 100% 0);
-    transition: translate 500ms ease-in, clip-path 500ms ease-in, opacity 500ms ease-in;
+    translate: 0 var(--card-rise, 100vh);
+    transition: translate 500ms ease-in;
   }
 
-  /* Once the card before it is about 90% up (~650ms into its 1200ms rise), the next card
-     shows its top tenth. */
+  /* Once the card before it is mostly up (~650ms into its 1200ms rise), the next card pokes its
+     top tenth up from the bottom of the screen and waits for the next scroll step. */
   .composition__cards.is-scroll-reveal > .composition__card.is-peeking {
-    opacity: 0.7;
-    translate: 0 90%;
-    clip-path: inset(0 0 90% 0);
-    transition: translate 900ms var(--card-ease) 650ms, clip-path 900ms var(--card-ease) 650ms, opacity 900ms ease-out 650ms;
+    translate: 0 calc(var(--card-rise, 100vh) - 10%);
+    transition: translate 900ms var(--card-ease) 650ms;
   }
 
   .composition__cards.is-scroll-reveal > .composition__card.is-revealed {
-    opacity: 1;
     translate: 0 0;
-    clip-path: inset(0 0 0 0);
-    transition: translate 1200ms var(--card-ease), clip-path 1200ms var(--card-ease), opacity 900ms ease-out;
+    transition: translate 1200ms var(--card-ease);
   }
 
   /* Scrolling back, cards sink straight away without waiting. */
