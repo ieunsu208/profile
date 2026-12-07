@@ -34,13 +34,14 @@ let COMPOSITION_HEIGHT = 2041;
 let THUMBNAIL_START;
 let PROFILE_START;
 let COMPOSITION_START;
-// On screens wider than the design everything is enlarged to fill the width. All positions below
-// are in design pixels, so the screen height is divided by this scale.
+// The 1920px design is scaled to fill the screen width: enlarged on wider screens and shrunk on
+// narrower ones such as laptops. All positions below are in design pixels, so the screen height
+// is divided by this scale.
 let pageScale = 1;
 let viewHeight = window.innerHeight;
 
 function fitPages() {
-  pageScale = Math.max(1, document.documentElement.clientWidth / PAGE_WIDTH);
+  pageScale = document.documentElement.clientWidth / PAGE_WIDTH;
   viewHeight = window.innerHeight / pageScale;
   INTRO_HEIGHT = Math.max(950, viewHeight);
   THUMBNAIL_HEIGHT = Math.max(950, viewHeight);
@@ -50,7 +51,7 @@ function fitPages() {
   PROFILE_START = THUMBNAIL_START + THUMBNAIL_HEIGHT;
   COMPOSITION_START = PROFILE_START + PROFILE_HEIGHT;
 
-  page.style.transform = pageScale > 1 ? `scale(${pageScale})` : "";
+  page.style.transform = pageScale !== 1 ? `scale(${pageScale})` : "";
   page.style.height = `${viewHeight}px`;
   page.style.minHeight = "0";
   introSlide.style.height = `${INTRO_HEIGHT}px`;

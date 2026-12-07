@@ -34,9 +34,9 @@
   font-display: swap;
 }
 
-html { width: 100%; height: 100%; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+html { width: 100%; height: 100%; overflow: hidden; scrollbar-width: none; }
 html::-webkit-scrollbar { display: none; }
-body { width: 1920px; height: 100svh; min-height: 100svh; overflow: visible; }
+body { width: 100%; height: 100svh; min-height: 100svh; overflow: hidden; }
 .page { position: relative; transform-origin: 0 0; width: 1920px; height: 100svh; overflow: hidden; touch-action: pan-x; user-select: none; }
 .slide { position: absolute; left: 0; top: 0; width: 1920px; overflow: hidden; }
 #intro { z-index: 0; height: 950px; background: #b0dbf5; }
